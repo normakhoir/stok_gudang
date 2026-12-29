@@ -74,11 +74,15 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Future<void> _proses(String kode) async {
+    // Cegah _proses terpanggil lagi sebelum layar ini tertutup. Tanpa ini,
+    // deteksi beruntun memanggil pop berkali-kali dan menutup halaman form
+    // di bawahnya juga (layar jadi kosong).
+    if (_cari) return;
+    _cari = true;
     if (widget.langsung) {
       Navigator.pop(context, kode);
       return;
     }
-    _cari = true;
     Barang? b;
     String? galat;
     try {
