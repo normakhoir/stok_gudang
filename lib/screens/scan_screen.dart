@@ -48,8 +48,8 @@ class _ScanScreenState extends State<ScanScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text(
-            'Senter tidak tersedia di perangkat atau browser ini (laptop tidak punya senter).'),
+        content: Text('Senter tidak tersedia di perangkat atau browser ini '
+            '(laptop tidak punya senter).'),
       ));
     }
   }
@@ -355,4 +355,36 @@ class _KameraError extends StatelessWidget {
   String get _saran {
     switch (kode) {
       case 'permissionDenied':
-        return 'Izin kamera ditolak. Klik ikon gembok/kamera di
+        return 'Izin kamera ditolak. '
+            'Klik ikon gembok di bilah alamat browser '
+            '(atau Setelan aplikasi di HP), izinkan Kamera, '
+            'lalu buka ulang layar ini.';
+      case 'unsupported':
+        return 'Perangkat atau browser ini tidak mendukung scan kamera. '
+            'Gunakan "Input kode manual".';
+      default:
+        return 'Kamera tidak dapat dibuka. '
+            'Pastikan tidak dipakai aplikasi lain, '
+            'dan alamat situs memakai HTTPS (atau localhost). '
+            'Atau gunakan "Input kode manual".';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFF202020),
+      child: Align(
+        alignment: const Alignment(0, -0.85),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28),
+          child: Text(
+            '$_saran\n(kode: $kode${detail == null ? '' : ' - $detail'})',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF)),
+          ),
+        ),
+      ),
+    );
+  }
+}
