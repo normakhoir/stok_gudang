@@ -80,7 +80,13 @@ class _ScanScreenState extends State<ScanScreen> {
     if (_cari) return;
     _cari = true;
     if (widget.langsung) {
-      Navigator.pop(context, kode);
+      // Matikan kamera dulu, baru tutup layar. Menutup layar saat kamera masih
+      // mengirim hasil deteksi bisa membuat layar kosong (terutama di web).
+      try {
+        await _controller.stop().timeout(const Duration(seconds: 2));
+      } catch (_) {}
+      if (!mounted) return;
+      Navigator.of(context).pop(kode);
       return;
     }
     Barang? b;
