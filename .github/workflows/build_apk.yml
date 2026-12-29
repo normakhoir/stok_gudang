@@ -1,0 +1,28 @@
+name: Build APK Android
+
+# Jalankan manual: tab Actions > "Build APK Android" > Run workflow.
+# Hasilnya (file .apk) diunduh dari bagian "Artifacts" di halaman run.
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      # Jika folder android/ belum ada di repo, buat otomatis.
+      - run: '[ -d android ] || flutter create --platforms=android .'
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stok-gudang-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
