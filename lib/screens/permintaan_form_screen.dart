@@ -51,11 +51,19 @@ class _PermintaanFormScreenState extends State<PermintaanFormScreen> {
     super.dispose();
   }
 
-  /// Cari permintaan berstatus 'diajukan' yang sudah memuat barang ini.
+  /// Stok dianggap menipis (boleh diajukan tanpa peringatan) bila <= angka ini.
+  static const _batasMenipis = 5;
+
+  /// Cari permintaan yang masih berjalan (berstatus 'diajukan' atau
+  /// 'disetujui', belum diterima) dan sudah memuat barang ini.
   Future<(Permintaan, PermintaanItem)?> _cariSudahDiajukan(Barang b) async {
     try {
-      final daftar = await DatabaseHelper.instance
-          .getPermintaan(status: kStatusUrut.first);
+      final hasil = await Future.wait([
+        DatabaseHelper.instance.getPermintaan(status: 'diajukan'),
+        DatabaseHelper.instance.getPermintaan(status: 'disetujui'),
+      ]);
+      final daftar = [...hasil[0], ...hasil[1]]
+        ..sort((x, y) => y.id.compareTo(x.id)); // terbaru dulu
       // Ambil semua item sekaligus (paralel), bukan satu per satu.
       final semua = await Future.wait(
           daftar.map((p) => DatabaseHelper.instance.getItems(p.id)));
@@ -75,7 +83,8 @@ class _PermintaanFormScreenState extends State<PermintaanFormScreen> {
   Future<void> _tambahBarang(Barang b) async {
     _cache[b.id!] = b;
     if (_items.containsKey(b.id)) return;
-    final ada = await _cariSudahDiajukan(b);
+    // Peringatan hanya bila stok masih aman; stok menipis memang perlu diisi.
+    final ada = b.stok > _batasMenipis ? await _cariSudahDiajukan(b) : null;
     if (!mounted) return;
     if (ada != null) {
       final aksi = await showDialog<String>(
@@ -475,14 +484,14 @@ class _SudahDiajukanDialog extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFEFCC),
+                      color: warnaChipStatus(permintaan.status).$1,
                       borderRadius: BorderRadius.circular(100),
                     ),
-                    child: const Text('Diajukan',
+                    child: Text(labelStatus(permintaan.status),
                         style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: brown)),
+                            color: warnaChipStatus(permintaan.status).$2)),
                   ),
                 ],
               ),
