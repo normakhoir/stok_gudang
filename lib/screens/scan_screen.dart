@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-
-import '../widgets/responsif.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../db/database_helper.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsif.dart';
 
 /// F6: memindai barcode (Figma "Scan"). Mengembalikan teks kode lewat
 /// Navigator.pop.
@@ -170,71 +169,74 @@ class _ScanScreenState extends State<ScanScreen> {
       body: KontenTengah(
         maxWidth: 640,
         child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 17, 18, 0),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => Navigator.maybePop(context),
-                    child: const Icon(Icons.arrow_back,
-                        size: 24, color: AppColors.white),
-                  ),
-                  const SizedBox(width: 16),
-                  const Expanded(
-                    child: Text('Scan Barcode',
-                        style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.white)),
-                  ),
-                  IconButton(
-                    tooltip: 'Senter',
-                    icon: const Icon(Icons.flashlight_on_outlined,
-                        color: AppColors.white),
-                    onPressed: () => _controller.toggleTorch(),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  MobileScanner(
-                    controller: _controller,
-                    onDetect: _onDetect,
-                    errorBuilder: (context, error, child) =>
-                        const ColoredBox(color: _latar),
-                  ),
-                  const Center(child: _Bidik()),
-                  Align(
-                    alignment: const Alignment(0, 0.62),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('Arahkan kamera ke barcode barang',
-                            style: TextStyle(
-                                fontSize: 14, color: AppColors.white)),
-                        if (_kode == null)
-                          TextButton(
-                            onPressed: _inputManual,
-                            child: const Text('Input kode manual',
-                                style: TextStyle(
-                                    fontSize: 12, color: Color(0x99FFFFFF))),
-                          ),
-                      ],
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 17, 18, 0),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.maybePop(context),
+                      child: const Icon(Icons.arrow_back,
+                          size: 24, color: AppColors.white),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 16),
+                    const Expanded(
+                      child: Text('Scan Barcode',
+                          style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.white)),
+                    ),
+                    IconButton(
+                      tooltip: 'Senter',
+                      icon: const Icon(Icons.flashlight_on_outlined,
+                          color: AppColors.white),
+                      onPressed: () => _controller.toggleTorch(),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (_kode != null) _kartu(),
-          ],
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    MobileScanner(
+                      controller: _controller,
+                      onDetect: _onDetect,
+                      errorBuilder: (context, error, child) => _KameraError(
+                        kode: error.errorCode.name,
+                        detail: error.errorDetails?.message,
+                      ),
+                    ),
+                    const Center(child: _Bidik()),
+                    Align(
+                      alignment: const Alignment(0, 0.62),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('Arahkan kamera ke barcode barang',
+                              style: TextStyle(
+                                  fontSize: 14, color: AppColors.white)),
+                          if (_kode == null)
+                            TextButton(
+                              onPressed: _inputManual,
+                              child: const Text('Input kode manual',
+                                  style: TextStyle(
+                                      fontSize: 12, color: Color(0x99FFFFFF))),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_kode != null) _kartu(),
+            ],
+          ),
         ),
-      )),
+      ),
     );
   }
 }
@@ -293,4 +295,40 @@ class _BidikPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+/// Ditampilkan saat kamera tidak bisa dibuka; menjelaskan penyebabnya.
+class _KameraError extends StatelessWidget {
+  final String kode;
+  final String? detail;
+  const _KameraError({required this.kode, this.detail});
+
+  String get _saran {
+    switch (kode) {
+      case 'permissionDenied':
+        return 'Izin kamera ditolak. Klik ikon gembok/kamera di bilah alamat browser (atau Setelan aplikasi di HP), izinkan Kamera, lalu buka ulang layar ini.';
+      case 'unsupported':
+        return 'Perangkat atau browser ini tidak mendukung scan kamera. Gunakan "Input kode manual".';
+      default:
+        return 'Kamera tidak dapat dibuka. Pastikan tidak dipakai aplikasi lain, dan alamat situs memakai HTTPS (atau localhost). Atau gunakan "Input kode manual".';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFF202020),
+      child: Align(
+        alignment: const Alignment(0, -0.85),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28),
+          child: Text(
+            '$_saran\n(kode: $kode${detail == null ? '' : ' - $detail'})',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF)),
+          ),
+        ),
+      ),
+    );
+  }
 }
