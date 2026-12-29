@@ -20,6 +20,15 @@ jobs:
           cache: true
       # Jika folder android/ belum ada di repo, buat otomatis.
       - run: '[ -d android ] || flutter create --platforms=android .'
+      # Izin INTERNET (Supabase) dan KAMERA (scan barcode) + nama aplikasi.
+      - name: Atur AndroidManifest
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' $M || sed -i '/<manifest /a\    <uses-permission android:name="android.permission.INTERNET"/>' $M
+          grep -q 'android.permission.CAMERA' $M || sed -i '/<manifest /a\    <uses-permission android:name="android.permission.CAMERA"/>' $M
+          grep -q 'android.hardware.camera"' $M || sed -i '/<manifest /a\    <uses-feature android:name="android.hardware.camera" android:required="false"/>' $M
+          sed -i 's/android:label="[^"]*"/android:label="Stok Gudang"/' $M
+          cat $M
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
