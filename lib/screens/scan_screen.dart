@@ -25,10 +25,35 @@ class _ScanScreenState extends State<ScanScreen> {
     cameraResolution: const Size(1280, 720),
     useNewCameraSelector: true,
     detectionSpeed: DetectionSpeed.noDuplicates,
+    // Membatasi jenis barcode membuat pembacaan jauh lebih cepat.
+    formats: const [
+      BarcodeFormat.ean13,
+      BarcodeFormat.ean8,
+      BarcodeFormat.upcA,
+      BarcodeFormat.upcE,
+      BarcodeFormat.code128,
+      BarcodeFormat.code39,
+    ],
   );
   String? _kode;
   Barang? _barang;
   bool _cari = false;
+  bool _senter = false;
+
+  /// Menyalakan/mematikan senter. Tidak semua perangkat punya senter
+  /// (laptop/webcam, kamera depan) dan sebagian browser tidak mengizinkannya.
+  Future<void> _toggleSenter() async {
+    try {
+      await _controller.toggleTorch();
+      if (mounted) setState(() => _senter = !_senter);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text(
+            'Senter tidak tersedia di perangkat atau browser ini (laptop tidak punya senter).'),
+      ));
+    }
+  }
 
   @override
   void dispose() {
@@ -194,10 +219,13 @@ class _ScanScreenState extends State<ScanScreen> {
                               color: AppColors.white)),
                     ),
                     IconButton(
-                      tooltip: 'Senter',
-                      icon: const Icon(Icons.flashlight_on_outlined,
-                          color: AppColors.white),
-                      onPressed: () => _controller.toggleTorch(),
+                      tooltip: _senter ? 'Matikan senter' : 'Nyalakan senter',
+                      icon: Icon(
+                          _senter
+                              ? Icons.flashlight_off_outlined
+                              : Icons.flashlight_on_outlined,
+                          color: _senter ? AppColors.orange : AppColors.white),
+                      onPressed: _toggleSenter,
                     ),
                   ],
                 ),
