@@ -22,8 +22,6 @@ class ScanScreen extends StatefulWidget {
 class _ScanScreenState extends State<ScanScreen> {
   static const _latar = Color(0xFF202020);
   final MobileScannerController _controller = MobileScannerController(
-    cameraResolution: const Size(1280, 720),
-    useNewCameraSelector: true,
     detectionSpeed: DetectionSpeed.noDuplicates,
     // Membatasi jenis barcode membuat pembacaan jauh lebih cepat.
     formats: const [
@@ -357,29 +355,4 @@ class _KameraError extends StatelessWidget {
   String get _saran {
     switch (kode) {
       case 'permissionDenied':
-        return 'Izin kamera ditolak. Klik ikon gembok/kamera di bilah alamat browser (atau Setelan aplikasi di HP), izinkan Kamera, lalu buka ulang layar ini.';
-      case 'unsupported':
-        return 'Perangkat atau browser ini tidak mendukung scan kamera. Gunakan "Input kode manual".';
-      default:
-        return 'Kamera tidak dapat dibuka. Pastikan tidak dipakai aplikasi lain, dan alamat situs memakai HTTPS (atau localhost). Atau gunakan "Input kode manual".';
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: const Color(0xFF202020),
-      child: Align(
-        alignment: const Alignment(0, -0.85),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Text(
-            '$_saran\n(kode: $kode${detail == null ? '' : ' - $detail'})',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF)),
-          ),
-        ),
-      ),
-    );
-  }
-}
+        return 'Izin kamera ditolak. Klik ikon gembok/kamera di
