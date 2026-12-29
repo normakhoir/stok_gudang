@@ -53,13 +53,19 @@ class _PermintaanFormScreenState extends State<PermintaanFormScreen> {
 
   /// Cari permintaan berstatus 'diajukan' yang sudah memuat barang ini.
   Future<(Permintaan, PermintaanItem)?> _cariSudahDiajukan(Barang b) async {
-    final daftar =
-        await DatabaseHelper.instance.getPermintaan(status: kStatusUrut.first);
-    for (final p in daftar) {
-      final items = await DatabaseHelper.instance.getItems(p.id);
-      for (final it in items) {
-        if (it.barangId == b.id) return (p, it);
+    try {
+      final daftar = await DatabaseHelper.instance
+          .getPermintaan(status: kStatusUrut.first);
+      // Ambil semua item sekaligus (paralel), bukan satu per satu.
+      final semua = await Future.wait(
+          daftar.map((p) => DatabaseHelper.instance.getItems(p.id)));
+      for (var i = 0; i < daftar.length; i++) {
+        for (final it in semua[i]) {
+          if (it.barangId == b.id) return (daftar[i], it);
+        }
       }
+    } catch (_) {
+      // Bila pengecekan gagal, barang tetap boleh ditambahkan.
     }
     return null;
   }
@@ -104,10 +110,25 @@ class _PermintaanFormScreenState extends State<PermintaanFormScreen> {
     final kode = await Navigator.push<String>(
         context, MaterialPageRoute(builder: (_) => const ScanScreen(langsung: true)));
     if (kode == null || !mounted) return;
-    final b = await DatabaseHelper.instance.getBarangByKode(kode);
+    // Cari di daftar yang sudah dimuat dulu (instan); baru ke server.
+    final kodeBersih = kode.trim();
+    Barang? b;
+    for (final x in _semuaBarang) {
+      if (x.kode == kodeBersih) {
+        b = x;
+        break;
+      }
+    }
+    try {
+      b ??= await DatabaseHelper.instance.getBarangByKode(kodeBersih);
+    } catch (e) {
+      if (!mounted) return;
+      tampilSnack(context, 'Gagal mencari barang: $e');
+      return;
+    }
     if (!mounted) return;
     if (b == null) {
-      tampilSnack(context, 'Barang dengan kode $kode tidak ditemukan');
+      tampilSnack(context, 'Barang dengan kode $kodeBersih tidak ditemukan');
       return;
     }
     await _tambahBarang(b);
