@@ -21,7 +21,11 @@ class ScanScreen extends StatefulWidget {
 
 class _ScanScreenState extends State<ScanScreen> {
   static const _latar = Color(0xFF202020);
-  final MobileScannerController _controller = MobileScannerController();
+  final MobileScannerController _controller = MobileScannerController(
+    cameraResolution: const Size(1280, 720),
+    useNewCameraSelector: true,
+    detectionSpeed: DetectionSpeed.noDuplicates,
+  );
   String? _kode;
   Barang? _barang;
   bool _cari = false;
