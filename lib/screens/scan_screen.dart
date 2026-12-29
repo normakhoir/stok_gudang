@@ -39,6 +39,7 @@ class _ScanScreenState extends State<ScanScreen> {
   Barang? _barang;
   bool _cari = false;
   bool _senter = false;
+  String? _galat;
 
   /// Menyalakan/mematikan senter. Tidak semua perangkat punya senter
   /// (laptop/webcam, kamera depan) dan sebagian browser tidak mengizinkannya.
@@ -79,13 +80,17 @@ class _ScanScreenState extends State<ScanScreen> {
     }
     _cari = true;
     Barang? b;
+    String? galat;
     try {
       b = await DatabaseHelper.instance.getBarangByKode(kode);
-    } catch (_) {}
+    } catch (e) {
+      galat = e.toString();
+    }
     if (!mounted) return;
     setState(() {
       _kode = kode;
       _barang = b;
+      _galat = galat;
       _cari = false;
     });
   }
@@ -162,10 +167,13 @@ class _ScanScreenState extends State<ScanScreen> {
               ),
             ),
           ] else
-            const Padding(
-              padding: EdgeInsets.only(bottom: 6),
-              child: Text('Barang dengan kode ini tidak ditemukan.',
-                  style: TextStyle(fontSize: 15, color: AppColors.ink)),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                  _galat == null
+                      ? 'Barang dengan kode ini tidak ditemukan.'
+                      : 'Gagal mencari barang: $_galat',
+                  style: const TextStyle(fontSize: 15, color: AppColors.ink)),
             ),
           const SizedBox(height: 12),
           SizedBox(
@@ -182,6 +190,7 @@ class _ScanScreenState extends State<ScanScreen> {
                   : () => setState(() {
                         _kode = null;
                         _barang = null;
+                        _galat = null;
                       }),
               child: Text(b != null ? 'Buka detail barang' : 'Scan ulang'),
             ),
