@@ -19,6 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _form = GlobalKey<FormState>();
   final _nama = TextEditingController();
   final _username = TextEditingController();
+  final _email = TextEditingController();
   final _password = TextEditingController();
   final _konfirmasi = TextEditingController();
   bool _loading = false;
@@ -27,6 +28,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void dispose() {
     _nama.dispose();
     _username.dispose();
+    _email.dispose();
     _password.dispose();
     _konfirmasi.dispose();
     super.dispose();
@@ -35,7 +37,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _daftar() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _loading = true);
-    final err = await AuthService.register(_nama.text, _username.text, _password.text);
+    final err = await AuthService.register(
+        _nama.text, _username.text, _email.text, _password.text);
     if (!mounted) return;
     setState(() => _loading = false);
     if (err != null) {
@@ -104,6 +107,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         controller: _username,
                         keyboardType: TextInputType.text,
                         validator: Validators.username,
+                      ),
+                      const SizedBox(height: 17),
+                      _label('Email'),
+                      AuthField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: Validators.email,
                       ),
                       const SizedBox(height: 17),
                       _label('Password'),
