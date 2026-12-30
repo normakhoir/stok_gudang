@@ -48,13 +48,19 @@ class DatabaseHelper {
   }
 
   /// Register hanya untuk role staf (role diatur trigger di database).
+  /// Email asli disimpan di profil lewat metadata; login tetap memakai username.
   /// Mengembalikan false bila username sudah dipakai.
-  Future<bool> registerStaf(String nama, String username, String password) async {
+  Future<bool> registerStaf(
+      String nama, String username, String email, String password) async {
     try {
       final res = await _c.auth.signUp(
         email: _authEmail(username),
         password: password,
-        data: {'nama': nama.trim(), 'username': username.trim().toLowerCase()},
+        data: {
+          'nama': nama.trim(),
+          'username': username.trim().toLowerCase(),
+          'email': email.trim().toLowerCase(),
+        },
       );
       // Email yang sudah terdaftar dikembalikan tanpa identitas baru.
       if (res.user != null && (res.user!.identities?.isEmpty ?? false)) {
