@@ -38,9 +38,10 @@ class AuthService {
 
   /// Mengembalikan pesan error, atau null bila berhasil. Selalu role staf.
   static Future<String?> register(
-      String nama, String username, String password) async {
+      String nama, String username, String email, String password) async {
     try {
-      final ok = await DatabaseHelper.instance.registerStaf(nama, username, password);
+      final ok = await DatabaseHelper.instance
+          .registerStaf(nama, username, email, password);
       return ok ? null : 'Username sudah dipakai';
     } on AuthException catch (e) {
       return e.message;
