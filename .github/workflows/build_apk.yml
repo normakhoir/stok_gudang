@@ -30,8 +30,9 @@ jobs:
           sed -i 's/android:label="[^"]*"/android:label="Stok Gudang"/' $M
           cat $M
       - run: flutter pub get
-      - run: flutter build apk --release --no-shrink
+      # Build DEBUG supaya pesan error kamera terbaca jelas (tidak diacak).
+      - run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
           name: stok-gudang-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
